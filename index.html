@@ -255,8 +255,14 @@ function msgAudio(m) {
   midias.push(a);
 }
 
+// Repassa os UTMs do anúncio para o checkout da Logzz (o webhook da Logzz devolve utm_* em cada venda)
+function comUtm(url) {
+  const p = new URLSearchParams(location.search), u = new URL(url);
+  ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","utm_id"].forEach(k => { if (p.get(k)) u.searchParams.set(k, p.get(k)); });
+  return u.toString();
+}
 function msgLink(m) {
-  const url = F.links[m.oferta];
+  const url = comUtm(F.links[m.oferta]);
   const l = linha(false, `<div class="txt">${fmt(m.texto)}</div>
     <a class="prev" href="${url}"><img src="m/produto.png" alt=""><div><strong>${esc(m.titulo)}</strong><small>${esc(m.desc)}</small></div></a>
     <a class="url" href="${url}">entrega.logzz.com.br</a>
@@ -300,7 +306,7 @@ async function etapa(id) {
   clearTimeout(lembreteTimer);
   if (id === "@verifica_cidade") {
     const r = verificaCidade(vars.cidade || "");
-    evento("cidade_informada", { cidade: vars.cidade, atende: !!r });
+    if (r) evento("cidade_informada", { content_name: r.polo }); else evento("cidade_fora", {});
     if (r) vars.cidade = r.cidade;
     return etapa(r ? "cidade_ok" : "cidade_talvez");
   }
