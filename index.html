@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#008069">
+<title>Thaís • Progressiva Vegetal</title>
+<meta name="description" content="Progressiva Vegetal sem formol com pagamento só na entrega.">
+<link rel="icon" href="m/avatar.jpg">
+<style>
+:root{
+  --verde:#008069; --verde2:#00a884; --fundo:#efeae2; --bolha-eu:#d9fdd3; --bolha:#fff;
+  --texto:#111b21; --cinza:#667781; --azul:#53bdeb; --sombra:0 1px .5px rgba(11,20,26,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#d1d7db}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--texto);display:flex;justify-content:center}
+.app{width:100%;max-width:480px;height:100dvh;display:flex;flex-direction:column;background:var(--fundo);position:relative;overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,.15)}
+
+/* topo */
+.topo{background:var(--verde);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px) 6px;padding-top:max(8px,env(safe-area-inset-top));flex-shrink:0;z-index:3}
+.topo .voltar{width:24px;height:24px;opacity:.95}
+.topo .foto{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff}
+.topo .info{flex:1;min-width:0;line-height:1.2}
+.topo .nome{font-size:16.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo .status{font-size:13px;opacity:.85;height:16px;transition:opacity .2s}
+.topo .icones{display:flex;gap:20px;padding-right:6px}
+.topo .icones svg{width:22px;height:22px;fill:#fff;opacity:.95}
+
+/* conversa */
+.chat{flex:1;overflow-y:auto;padding:10px 4% 12px;scroll-behavior:smooth;position:relative;
+  background-color:var(--fundo);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d6cfc4' stroke-width='1.3' stroke-linecap='round'%3E%3Ccircle cx='18' cy='20' r='6'/%3E%3Cpath d='M70 14c4-6 12-6 14 0s-6 10-7 12c-1-2-11-6-7-12z'/%3E%3Cpath d='M100 60l6 6m0-6l-6 6'/%3E%3Crect x='14' y='70' width='14' height='10' rx='3'/%3E%3Cpath d='M52 96q6-8 12 0t12 0'/%3E%3Ccircle cx='96' cy='104' r='3'/%3E%3Cpath d='M44 48l5-9 5 9z'/%3E%3C/g%3E%3C/svg%3E");}
+.dia{display:flex;justify-content:center;margin:6px 0 10px}
+.dia span{background:#fff;color:var(--cinza);font-size:12.5px;padding:5px 12px;border-radius:8px;box-shadow:var(--sombra);text-transform:uppercase}
+.aviso{background:#ffeecd;color:#54656f;font-size:12.5px;line-height:1.4;text-align:center;padding:7px 12px;border-radius:8px;margin:0 6% 12px;box-shadow:var(--sombra)}
+.aviso b{color:#3b4a54}
+
+.linha{display:flex;margin:2px 0;animation:entra .22s ease-out}
+.linha.eu{justify-content:flex-end}
+.linha.nova-serie{margin-top:8px}
+@keyframes entra{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.bolha{position:relative;max-width:82%;background:var(--bolha);border-radius:8px;padding:6px 8px 7px 9px;box-shadow:var(--sombra);font-size:15px;line-height:1.36;word-wrap:break-word;white-space:pre-wrap}
+.eu .bolha{background:var(--bolha-eu)}
+.nova-serie .bolha{border-top-left-radius:0}
+.eu.nova-serie .bolha{border-top-left-radius:8px;border-top-right-radius:0}
+.nova-serie .bolha::before{content:"";position:absolute;top:0;left:-8px;border-top:0 solid transparent;border-right:8px solid var(--bolha);border-bottom:10px solid transparent}
+.eu.nova-serie .bolha::before{left:auto;right:-8px;border-right:0;border-left:8px solid var(--bolha-eu)}
+.hora{float:right;font-size:11px;color:var(--cinza);margin:6px 0 -4px 10px;display:flex;align-items:center;gap:3px;line-height:1}
+.hora svg{width:16px;height:11px}
+.bolha b{font-weight:600}
+
+/* mídia */
+.midia{padding:3px 3px 4px;max-width:78%}
+.midia .img,.midia .vid{display:block;width:100%;max-width:300px;border-radius:6px;background:#ddd;object-fit:cover}
+.midia .vid-wrap{position:relative;max-width:300px}
+.midia .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.midia .play i{width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+.midia .play svg{width:26px;height:26px;fill:#fff;margin-left:4px}
+.midia .vdur{position:absolute;left:8px;bottom:8px;color:#fff;font-size:12px;text-shadow:0 0 3px rgba(0,0,0,.7);display:flex;align-items:center;gap:4px}
+.midia .leg{padding:6px 5px 1px;font-size:15px}
+.midia .hora{position:absolute;right:10px;bottom:9px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6);margin:0}
+.midia.tem-leg .hora{position:static;color:var(--cinza);text-shadow:none;margin:6px 4px -2px 10px}
+
+/* áudio */
+.audio{display:flex;align-items:flex-start;gap:6px;width:min(300px,80vw);padding:8px 10px 5px 6px}
+.audio .bt{width:34px;height:34px;margin-top:-4px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.audio .bt svg{width:28px;height:28px;fill:#54656f}
+.audio .meio{flex:1;min-width:0}
+.audio .onda{display:flex;align-items:center;justify-content:space-between;height:26px;position:relative;cursor:pointer;padding-left:2px}
+.audio .onda b{width:2.5px;background:#c3cbd0;border-radius:2px}
+.audio .onda b.on{background:#8696a0}
+.audio .onda i{position:absolute;top:50%;left:0;width:13px;height:13px;margin:-6.5px 0 0 -2px;border-radius:50%;background:#4fc3f7;transition:left .1s linear;z-index:1}
+.audio.ouvido .onda i{background:#4fc3f7}
+.audio .rod{display:flex;justify-content:space-between;font-size:11px;color:var(--cinza);margin-top:4px}
+.audio .av{position:relative;flex-shrink:0;width:50px;height:50px;margin-left:6px;align-self:center}
+.audio .av img{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#fff}
+.audio .av svg{position:absolute;left:-5px;bottom:-1px;width:19px;height:19px;fill:#00a884;filter:drop-shadow(0 0 1px #fff)}
+.audio.ouvido .av svg{fill:#4fc3f7}
+.audio .vel{display:none;width:50px;height:50px;align-self:center;align-items:center;justify-content:center}
+.audio .vel span{background:#8696a0;color:#fff;font-size:13px;font-weight:600;padding:4px 9px;border-radius:14px;cursor:pointer}
+.audio.tocando .av{display:none}.audio.tocando .vel{display:flex}
+
+/* link do checkout */
+.card{padding:3px;max-width:82%;width:300px}
+.card .prev{display:flex;gap:10px;background:#f0f2f5;border-radius:6px;overflow:hidden;cursor:pointer;text-decoration:none;color:inherit}
+.card .prev img{width:84px;height:84px;object-fit:contain;background:#fff;flex-shrink:0}
+.card .prev div{padding:8px 8px 8px 0;font-size:13px;line-height:1.3}
+.card .prev strong{display:block;font-size:14px;margin-bottom:3px}
+.card .prev small{color:var(--cinza)}
+.card .txt{padding:6px 6px 2px;font-size:15px;white-space:pre-wrap}
+.card .url{color:#027eb5;font-size:14px;padding:2px 6px;word-break:break-all;display:block;text-decoration:none}
+.card .cta{display:block;text-align:center;color:#027eb5;font-size:15px;font-weight:500;padding:11px 0 7px;margin-top:6px;border-top:1px solid #e9edef;text-decoration:none}
+.card .cta::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23027eb5'%3E%3Cpath d='M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zM19 19H5V5h7V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7h-2v7z'/%3E%3C/svg%3E") no-repeat center/contain}
+
+/* digitando */
+.digitando .bolha{padding:11px 14px}
+.pontos{display:flex;gap:4px}
+.pontos i{width:7px;height:7px;border-radius:50%;background:#8696a0;animation:pula 1.2s infinite}
+.pontos i:nth-child(2){animation-delay:.15s}.pontos i:nth-child(3){animation-delay:.3s}
+@keyframes pula{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+
+/* rodapé */
+.rodape{flex-shrink:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:transparent;z-index:3}
+.opcoes{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding:0 4px 8px}
+.opcoes button{font:inherit;font-size:14.5px;border:0;background:#fff;color:#008069;font-weight:500;padding:10px 14px;border-radius:20px;box-shadow:0 1px 2px rgba(11,20,26,.2);cursor:pointer;animation:entra .25s ease-out both}
+.opcoes button:active{background:#e7f8ef}
+.barra{display:flex;align-items:flex-end;gap:6px}
+.campo{flex:1;display:flex;align-items:center;background:#fff;border-radius:24px;min-height:48px;padding:0 12px;box-shadow:0 1px 1px rgba(11,20,26,.1);gap:10px}
+.campo svg{width:24px;height:24px;fill:#8696a0;flex-shrink:0}
+.campo input{flex:1;border:0;outline:0;font:inherit;font-size:16px;background:transparent;color:var(--texto);min-width:0}
+.campo input::placeholder{color:#8696a0}
+.enviar{width:48px;height:48px;border-radius:50%;border:0;background:var(--verde2);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:transform .1s}
+.enviar:active{transform:scale(.93)}
+.enviar svg{width:24px;height:24px;fill:#fff}
+.campo.travado input{pointer-events:none}
+.rodape.pulse .campo{animation:brilho 1.6s ease-in-out 2}
+@keyframes brilho{50%{box-shadow:0 0 0 3px rgba(0,168,132,.35)}}
+
+/* imagem ampliada */
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:9}
+.zoom.on{display:flex}
+.zoom img{max-width:100%;max-height:100%}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topo">
+    <svg class="voltar" viewBox="0 0 24 24" fill="#fff"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    <img class="foto" id="fotoTopo" alt="">
+    <div class="info">
+      <div class="nome" id="nomeTopo"></div>
+      <div class="status" id="status">online</div>
+    </div>
+    <div class="icones">
+      <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z"/></svg>
+    </div>
+  </header>
+
+  <main class="chat" id="chat">
+    <div class="dia"><span>Hoje</span></div>
+    <div class="aviso">🔒 As mensagens e as ligações são protegidas com a criptografia de ponta a ponta.</div>
+  </main>
+
+  <footer class="rodape" id="rodape">
+    <div class="opcoes" id="opcoes"></div>
+    <form class="barra" id="form" autocomplete="off">
+      <div class="campo travado" id="campo">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm-3.5-9a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm7 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 17.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+        <input id="entrada" placeholder="Mensagem" enterkeyhint="send" maxlength="60">
+        <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5a4 4 0 01-8 0V5a2.5 2.5 0 015 0v10.5a1 1 0 01-2 0V6H10v9.5a2.5 2.5 0 005 0V5a4 4 0 00-8 0v12.5a5.5 5.5 0 0011 0V6h-1.5z"/></svg>
+      </div>
+      <button class="enviar" type="submit" aria-label="Enviar">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </form>
+  </footer>
+
+  <div class="zoom" id="zoom"><img alt=""></div>
+</div>
+
+<script src="cidades.js"></script>
+<script src="fluxo.js"></script>
+<script>
+// ===== Pixel da Meta (cada oferta tem o seu). Deixe vazio até criar o pixel da Progressiva.
+const PIXEL_ID = "";
+if (PIXEL_ID) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', PIXEL_ID); fbq('track', 'PageView');
+}
+// Registro de eventos: hoje vai para o pixel e para o console. No futuro, para o painel.
+function evento(nome, dados) {
+  try {
+    const mapa = { conversa_iniciada: "ViewContent", cidade_informada: "Lead", checkout: "InitiateCheckout" };
+    if (window.fbq) { mapa[nome] ? fbq('track', mapa[nome], dados || {}) : fbq('trackCustom', nome, dados || {}); }
+  } catch (e) {}
+  console.log("[evento]", nome, dados || "");
+}
+
+const F = window.FLUXO, vars = {};
+const $ = id => document.getElementById(id);
+const chat = $("chat"), opcoesEl = $("opcoes"), campo = $("campo"), entrada = $("entrada"), statusEl = $("status");
+$("fotoTopo").src = F.contato.foto; $("nomeTopo").textContent = F.contato.nome;
+const espera = ms => new Promise(r => setTimeout(r, ms));
+let ultimoLado = null, aguardandoInput = null, lembreteTimer = null;
+
+const ICON_CHECK = '<svg viewBox="0 0 16 11"><path fill="#53bdeb" d="M11.07.65l-6.6 8.1L1.6 6.06.53 7.2l3.98 3.72L12.2 1.6zM15.07.65l-6.6 8.1-.83-.77-1.06 1.3 1.98 1.84L16.2 1.6z"/></svg>';
+function hora() { const d = new Date(); return d.getHours().toString().padStart(2,"0") + ":" + d.getMinutes().toString().padStart(2,"0"); }
+function horaHtml(eu) { return `<span class="hora">${hora()}${eu ? ICON_CHECK : ""}</span>`; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c])); }
+function fmt(s) { return esc(troca(s)).replace(/\*([^*]+)\*/g, "<b>$1</b>"); }
+function troca(s) { return String(s).replace(/\{(\w+)\}/g, (_, k) => vars[k] || ""); }
+function rolar() { requestAnimationFrame(() => chat.scrollTop = chat.scrollHeight); }
+
+function linha(eu, html, extraClasse) {
+  const l = document.createElement("div");
+  l.className = "linha" + (eu ? " eu" : "") + (ultimoLado !== eu ? " nova-serie" : "");
+  ultimoLado = eu;
+  l.innerHTML = `<div class="bolha ${extraClasse || ""}">${html}</div>`;
+  chat.appendChild(l); rolar();
+  return l;
+}
+
+function status(t) { statusEl.textContent = t; }
+
+async function digitando(ms, texto) {
+  status(texto || "digitando...");
+  const l = document.createElement("div");
+  l.className = "linha digitando" + (ultimoLado !== false ? " nova-serie" : "");
+  l.innerHTML = '<div class="bolha"><div class="pontos"><i></i><i></i><i></i></div></div>';
+  if (!texto) { chat.appendChild(l); rolar(); }
+  await espera(ms);
+  l.remove(); status("online");
+}
+
+// ===== tipos de mensagem
+function msgTexto(m) { linha(false, fmt(m.v) + horaHtml(false)); }
+
+function msgImagem(m) {
+  const l = linha(false, `<img class="img" src="${m.v}" alt="" loading="lazy">${m.legenda ? `<div class="leg">${fmt(m.legenda)}</div>` : ""}${horaHtml(false)}`, "midia" + (m.legenda ? " tem-leg" : ""));
+  const img = l.querySelector("img");
+  img.onload = rolar;
+  img.onclick = () => { $("zoom").querySelector("img").src = m.v; $("zoom").classList.add("on"); };
+}
+
+function msgVideo(m) {
+  const l = linha(false, `<div class="vid-wrap"><video class="vid" src="${m.v}" poster="${m.poster || ""}" preload="metadata" playsinline></video><div class="play"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></div><span class="vdur"><svg width="14" height="10" viewBox="0 0 24 16" fill="#fff"><path d="M15 1H2a2 2 0 00-2 2v10a2 2 0 002 2h13a2 2 0 002-2V3a2 2 0 00-2-2zm9 2l-5 4v2l5 4z"/></svg>${m.dur || ""}</span></div>${m.legenda ? `<div class="leg">${fmt(m.legenda)}</div>` : ""}${horaHtml(false)}`, "midia" + (m.legenda ? " tem-leg" : ""));
+  const v = l.querySelector("video"), p = l.querySelector(".play"), d = l.querySelector(".vdur");
+  v.addEventListener("loadeddata", rolar);
+  p.onclick = () => { pausarTudo(v); v.controls = true; v.play(); p.style.display = "none"; d.style.display = "none"; evento("video_play", { video: m.v }); };
+  v.addEventListener("ended", () => { v.controls = false; p.style.display = ""; d.style.display = ""; });
+}
+
+function msgAudio(m) {
+  const barras = Array.from({ length: 40 }, (_, i) => 6 + Math.round(Math.abs(Math.sin(i * 1.7 + m.v.length) * 16 + Math.sin(i * .6) * 5)));
+  const l = linha(false, `<div class="audio-in"></div>`, "audio");
+  const b = l.querySelector(".bolha");
+  b.innerHTML = `<div class="bt"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+    <div class="meio"><div class="onda"><i></i>${barras.map(h => `<b style="height:${h}px"></b>`).join("")}</div>
+    <div class="rod"><span class="tempo">${m.dur || "0:00"}</span>${horaHtml(false).replace('class="hora"', 'class="hora" style="float:none;margin:0"')}</div></div>
+    <div class="vel"><span>1x</span></div><div class="av"><img src="${F.contato.foto}" alt=""><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V6a3 3 0 00-6 0v6a3 3 0 003 3zm5.3-3a5.3 5.3 0 01-10.6 0H5a7 7 0 006 6.9V22h2v-3.1a7 7 0 006-6.9h-1.7z"/></svg></div>`;
+  const a = new Audio(m.v); a.preload = "metadata";
+  const bt = b.querySelector(".bt"), ondas = [...b.querySelectorAll(".onda b")], tempo = b.querySelector(".tempo");
+  const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  const fmtT = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  bt.onclick = () => { if (a.paused) { pausarTudo(a); a.play(); evento("audio_play", { audio: m.v }); } else a.pause(); };
+  const bolinha = b.querySelector(".onda i"), velEl = b.querySelector(".vel span"); let vel = 1;
+  velEl.onclick = () => { vel = vel === 1 ? 1.5 : vel === 1.5 ? 2 : 1; a.playbackRate = vel; velEl.textContent = vel + "x"; };
+  a.onplay = () => { bt.innerHTML = ICON_PAUSE; b.classList.add("tocando", "ouvido"); };
+  a.onpause = () => { bt.innerHTML = ICON_PLAY; };
+  a.ontimeupdate = () => { const p = a.currentTime / (a.duration || 1); bolinha.style.left = (p * 100) + "%"; ondas.forEach((o, i) => o.classList.toggle("on", i / ondas.length < p)); tempo.textContent = fmtT(a.currentTime); };
+  a.onended = () => { tempo.textContent = m.dur || fmtT(a.duration); bolinha.style.left = "0"; ondas.forEach(o => o.classList.remove("on")); b.classList.remove("tocando"); };
+  b.querySelector(".onda").onclick = e => { const r = e.currentTarget.getBoundingClientRect(); if (a.duration) a.currentTime = (e.clientX - r.left) / r.width * a.duration; };
+  midias.push(a);
+}
+
+function msgLink(m) {
+  const url = F.links[m.oferta];
+  const l = linha(false, `<div class="txt">${fmt(m.texto)}</div>
+    <a class="prev" href="${url}"><img src="m/produto.png" alt=""><div><strong>${esc(m.titulo)}</strong><small>${esc(m.desc)}</small></div></a>
+    <a class="url" href="${url}">entrega.logzz.com.br</a>
+    ${horaHtml(false)}<div style="clear:both"></div>
+    <a class="cta" href="${url}">Agendar minha entrega</a>`, "card");
+  l.querySelectorAll("a").forEach(a => a.addEventListener("click", () => evento("checkout", { oferta: m.oferta, value: m.oferta === "dois" ? 225 : 170, currency: "BRL" })));
+}
+
+const midias = [];
+function pausarTudo(exceto) { midias.forEach(x => x !== exceto && x.pause()); document.querySelectorAll("video").forEach(v => v !== exceto && v.pause()); }
+
+// Ritmo de gente de verdade: pausa entre mensagens, digitação proporcional ao texto,
+// "gravando áudio" pelo tempo do áudio e mídias chegando uma de cada vez.
+const VEL = new URLSearchParams(location.search).get("rapido") ? 0.25 : 1; // ?rapido=1 só para teste
+const varia = (ms) => Math.round(ms * (0.85 + Math.random() * 0.3) * VEL);
+async function mostrar(m) {
+  await espera(varia(m.pausa || 900));
+  if (m.t === "audio") {
+    const seg = m.dur ? m.dur.split(":").reduce((a, b) => a * 60 + +b, 0) : 8;
+    await digitando(varia(Math.min(9000, 2500 + seg * 350)), "gravando áudio..."); msgAudio(m);
+  } else if (m.t === "text" || m.t === "link") {
+    const n = troca(m.v || m.texto || "").length;
+    await digitando(varia(Math.min(6500, 1400 + n * 40))); m.t === "text" ? msgTexto(m) : msgLink(m);
+  } else {
+    status("online"); m.t === "image" ? msgImagem(m) : msgVideo(m);
+  }
+}
+
+// ===== cidade
+const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+function verificaCidade(c) {
+  const alvo = norm(c.split(/[-,/(]/)[0]);
+  for (const [polo, lista] of Object.entries(window.CIDADES_ENTREGA)) {
+    for (const cid of lista) if (norm(cid) === alvo) return { polo, cidade: cid };
+  }
+  return null;
+}
+
+// ===== motor
+async function etapa(id) {
+  clearTimeout(lembreteTimer);
+  if (id === "@verifica_cidade") {
+    const r = verificaCidade(vars.cidade || "");
+    evento("cidade_informada", { cidade: vars.cidade, atende: !!r });
+    if (r) vars.cidade = r.cidade;
+    return etapa(r ? "cidade_ok" : "cidade_talvez");
+  }
+  const e = F.etapas[id]; if (!e) return;
+  evento("etapa", { etapa: id });
+  for (const m of e.msgs) await mostrar(m);
+  if (e.input) return pedirTexto(e);
+  if (e.opcoes) {
+    mostrarOpcoes(e.opcoes);
+    if (e.lembrete) lembreteTimer = setTimeout(async () => { await mostrar({ t: "text", v: e.lembrete.v }); }, e.lembrete.seg * 1000);
+    return;
+  }
+  if (e.next) return etapa(e.next);
+}
+
+function mostrarOpcoes(ops) {
+  opcoesEl.innerHTML = "";
+  ops.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = o.l; b.style.animationDelay = (i * 60) + "ms";
+    b.onclick = () => { opcoesEl.innerHTML = ""; clearTimeout(lembreteTimer); linha(true, esc(o.l) + horaHtml(true)); if (o.evento) evento(o.evento); setTimeout(() => etapa(o.next), varia(1800)); };
+    opcoesEl.appendChild(b);
+  });
+  rolar();
+}
+
+function pedirTexto(e) {
+  aguardandoInput = e;
+  campo.classList.remove("travado");
+  entrada.placeholder = e.input.placeholder;
+  entrada.value = "";
+  $("rodape").classList.add("pulse");
+  setTimeout(() => entrada.focus({ preventScroll: true }), 50);
+}
+
+$("form").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const v = entrada.value.trim();
+  if (!aguardandoInput || v.length < 2) { entrada.focus(); return; }
+  const e = aguardandoInput; aguardandoInput = null;
+  let valor = v.replace(/\s+/g, " ");
+  if (e.input.tipo === "nome") valor = valor.split(" ")[0].replace(/^./, c => c.toUpperCase());
+  vars[e.input.var] = valor;
+  linha(true, esc(v) + horaHtml(true));
+  entrada.value = ""; entrada.placeholder = "Mensagem"; entrada.blur();
+  campo.classList.add("travado"); $("rodape").classList.remove("pulse");
+  setTimeout(() => etapa(e.next), varia(1800));
+});
+campo.addEventListener("click", () => { if (!aguardandoInput) { const b = opcoesEl.querySelector("button"); if (b) { b.animate([{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 300 }); } } });
+$("zoom").onclick = () => $("zoom").classList.remove("on");
+
+// ===== começo: a mensagem que a cliente "mandou" ao clicar no anúncio
+(async () => {
+  evento("conversa_iniciada");
+  await espera(500);
+  linha(true, esc(F.primeiraMensagemCliente) + horaHtml(true));
+  await espera(varia(2500));
+  etapa(F.inicio);
+})();
+</script>
+</body>
+</html>
