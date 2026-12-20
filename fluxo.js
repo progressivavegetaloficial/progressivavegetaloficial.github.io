@@ -133,16 +133,17 @@ window.FLUXO = {
     valores: {
       msgs: [
         { t: "image", v: "m/preco170.jpg", pausa: 3000 },
-        { t: "text", v: "Hoje está assim:\n\n🧴 *1 frasco*: R$ 170,00\n🧴🧴 *2 frascos*: R$ 225,00\n\nCada frasco rende até 10 aplicações. Com 2 frascos são até 20 aplicações, e você leva o segundo por só *R$ 55 a mais*." },
-        { t: "text", v: "E pode ficar tranquila: o pagamento é *só na entrega*. Pode pagar no dinheiro, no Pix ou no cartão (dependendo da região, em até 12x)." },
-        { t: "text", v: "Qual opção eu separo pra você?" }
+        { t: "text", v: "{nome}, um frasco sozinho sai *R$ 170*. Mas comigo hoje você leva *2 frascos por R$ 225*, o segundo sai por só *R$ 55* 😱" },
+        { t: "text", v: "São até *20 aplicações*: dá pra você usar o ano todo, ou dividir com uma amiga, sua mãe ou sua filha." },
+        { t: "text", v: "E pode ficar tranquila: o pagamento é *só na entrega*, direto com o entregador. Dinheiro, Pix ou cartão (dependendo da região, em até 12x)." },
+        { t: "text", v: "Posso separar os seus 2 frascos? É só me dar o OK que eu já deixo o agendamento pronto pra você 💜" }
       ],
       opcoes: [
-        { l: "Quero 2 frascos (R$ 225)", next: "fechar_dois", evento: "escolheu_2" },
-        { l: "Quero 1 frasco (R$ 170)", next: "fechar_um", evento: "escolheu_1" },
+        { l: "OK, separa os 2 pra mim!", next: "fechar_dois", evento: "escolheu_2" },
+        { l: "Prefiro só 1 frasco", next: "fechar_um", evento: "escolheu_1" },
         { l: "Ainda tenho uma dúvida", next: "duvidas" }
       ],
-      lembrete: { seg: 45, v: "{nome}, ficou alguma dúvida? Se quiser, me chama aqui embaixo 😊" }
+      lembrete: { seg: 45, v: "{nome}, posso deixar os seus 2 frascos separados? É só me dar o OK aqui embaixo 😊" }
     },
     fechar_um: {
       msgs: [
@@ -153,7 +154,7 @@ window.FLUXO = {
     },
     fechar_dois: {
       msgs: [
-        { t: "text", v: "Ótima escolha, é a mais pedida! 💜" },
+        { t: "text", v: "Prontinho, {nome}! Separei os seus 2 frascos 💜 É a opção mais pedida." },
         { t: "link", oferta: "dois", titulo: "Agendar entrega: 2 Progressivas Vegetais", desc: "R$ 225,00 • pagamento só na entrega", texto: "É só tocar aqui embaixo, preencher seu endereço e escolher o *dia da entrega* 👇" }
       ],
       fim: true
