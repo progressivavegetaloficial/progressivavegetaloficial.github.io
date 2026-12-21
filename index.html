@@ -178,6 +178,28 @@ function evento(nome, dados) {
   console.log("[evento]", nome, dados || "");
 }
 
+// Leads do chat: vão para o n8n (tabela progressiva_leads), para a Thaís poder retomar quem sumiu.
+// Formato de formulário simples, sem pré-checagem de CORS. Nada de dado pessoal no endereço.
+const LEAD_URL = "https://webhook.linikerwambaster.com.br/webhook/progressiva-lead-x8k2";
+const SESSAO = (() => { try { let s = sessionStorage.getItem("sessao"); if (!s) { s = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sessionStorage.setItem("sessao", s); } return s; } catch (e) { return Date.now().toString(36); } })();
+function enviaLead(extra) {
+  try {
+    const p = new URLSearchParams(location.search), d = new URLSearchParams();
+    d.set("sessao", SESSAO);
+    ["nome", "whatsapp", "cidade", "polo"].forEach(k => d.set(k, vars[k] || ""));
+    ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(k => d.set(k, p.get(k) || ""));
+    Object.entries(extra || {}).forEach(([k, v]) => d.set(k, v));
+    if (p.get("teste")) d.set("teste", "1");
+    if (!(navigator.sendBeacon && navigator.sendBeacon(LEAD_URL, d))) fetch(LEAD_URL, { method: "POST", body: d, mode: "no-cors", keepalive: true });
+  } catch (e) {}
+}
+function limpaWhats(v) {
+  let n = String(v).replace(/\D/g, "");
+  if ((n.length === 12 || n.length === 13) && n.startsWith("55")) n = n.slice(2);
+  n = n.replace(/^0/, "");
+  return (n.length === 10 || n.length === 11) ? "55" + n : null;
+}
+
 const F = window.FLUXO, vars = {};
 const $ = id => document.getElementById(id);
 const chat = $("chat"), opcoesEl = $("opcoes"), campo = $("campo"), entrada = $("entrada"), statusEl = $("status");
@@ -268,7 +290,7 @@ function msgLink(m) {
     <a class="url" href="${url}">entrega.logzz.com.br</a>
     ${horaHtml(false)}<div style="clear:both"></div>
     <a class="cta" href="${url}">Agendar minha entrega</a>`, "card");
-  l.querySelectorAll("a").forEach(a => a.addEventListener("click", () => evento("checkout", { oferta: m.oferta, value: m.oferta === "dois" ? 225 : 170, currency: "BRL" })));
+  l.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { evento("checkout", { oferta: m.oferta, value: m.oferta === "dois" ? 225 : 170, currency: "BRL" }); enviaLead({ etapa: "checkout", oferta: m.oferta }); }));
 }
 
 const midias = [];
@@ -307,13 +329,13 @@ async function etapa(id) {
   if (id === "@verifica_cidade") {
     const r = verificaCidade(vars.cidade || "");
     if (r) evento("cidade_informada", { content_name: r.polo }); else evento("cidade_fora", {});
-    if (r) vars.cidade = r.cidade;
+    if (r) { vars.cidade = r.cidade; vars.polo = r.polo; }
     return etapa(r ? "cidade_ok" : "cidade_talvez");
   }
   const e = F.etapas[id]; if (!e) return;
   evento("etapa", { etapa: id });
   for (const m of e.msgs) await mostrar(m);
-  if (e.input) return pedirTexto(e);
+  if (e.input) { pedirTexto(e); if (e.opcoes) mostrarOpcoes(e.opcoes); return; }
   if (e.opcoes) {
     mostrarOpcoes(e.opcoes);
     if (e.lembrete) lembreteTimer = setTimeout(async () => { await mostrar({ t: "text", v: e.lembrete.v }); }, e.lembrete.seg * 1000);
@@ -327,7 +349,8 @@ function mostrarOpcoes(ops) {
   ops.forEach((o, i) => {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = o.l; b.style.animationDelay = (i * 60) + "ms";
-    b.onclick = () => { opcoesEl.innerHTML = ""; clearTimeout(lembreteTimer); linha(true, esc(o.l) + horaHtml(true)); if (o.evento) evento(o.evento); setTimeout(() => etapa(o.next), varia(1800)); };
+    b.onclick = () => { opcoesEl.innerHTML = ""; clearTimeout(lembreteTimer);
+      if (aguardandoInput) { aguardandoInput = null; entrada.value = ""; entrada.placeholder = "Mensagem"; entrada.type = "text"; entrada.blur(); campo.classList.add("travado"); $("rodape").classList.remove("pulse"); } linha(true, esc(o.l) + horaHtml(true)); if (o.evento) evento(o.evento); setTimeout(() => etapa(o.next), varia(1800)); };
     opcoesEl.appendChild(b);
   });
   rolar();
@@ -337,6 +360,7 @@ function pedirTexto(e) {
   aguardandoInput = e;
   campo.classList.remove("travado");
   entrada.placeholder = e.input.placeholder;
+  entrada.type = e.input.tipo === "whatsapp" ? "tel" : "text";
   entrada.value = "";
   $("rodape").classList.add("pulse");
   setTimeout(() => entrada.focus({ preventScroll: true }), 50);
@@ -349,11 +373,18 @@ $("form").addEventListener("submit", ev => {
   const e = aguardandoInput; aguardandoInput = null;
   let valor = v.replace(/\s+/g, " ");
   if (e.input.tipo === "nome") valor = valor.split(" ")[0].replace(/^./, c => c.toUpperCase());
-  vars[e.input.var] = valor;
+  let proxima = e.next;
+  if (e.input.tipo === "whatsapp") {
+    const w = limpaWhats(valor);
+    if (w) { valor = w; } else { valor = ""; proxima = "whats_erro"; }
+  }
+  if (valor) vars[e.input.var] = valor;
+  if (e.input.tipo === "whatsapp" && valor) { evento("whats_informado"); enviaLead({ etapa: "whatsapp" }); }
+  opcoesEl.innerHTML = "";
   linha(true, esc(v) + horaHtml(true));
-  entrada.value = ""; entrada.placeholder = "Mensagem"; entrada.blur();
+  entrada.value = ""; entrada.placeholder = "Mensagem"; entrada.type = "text"; entrada.blur();
   campo.classList.add("travado"); $("rodape").classList.remove("pulse");
-  setTimeout(() => etapa(e.next), varia(1800));
+  setTimeout(() => etapa(proxima), varia(1800));
 });
 campo.addEventListener("click", () => { if (!aguardandoInput) { const b = opcoesEl.querySelector("button"); if (b) { b.animate([{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 300 }); } } });
 $("zoom").onclick = () => $("zoom").classList.remove("on");

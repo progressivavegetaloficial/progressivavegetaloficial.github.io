@@ -121,13 +121,28 @@ window.FLUXO = {
         { t: "text", v: "Boa notícia, {nome}! 🎉 Temos estoque de pronta entrega perto de *{cidade}*." },
         { t: "text", v: "Dependendo do seu endereço, a entrega chega *amanhã* ou em poucos dias, e você só paga quando receber, direto com o entregador." }
       ],
-      next: "valores"
+      next: "whats"
     },
     cidade_talvez: {
       msgs: [
         { t: "text", v: "Hum, não achei *{cidade}* na minha lista de pronta entrega 🤔" },
         { t: "text", v: "Mas a lista muda toda semana! No agendamento o sistema confere pelo seu *CEP* na hora. Se aparecer a data de entrega, é porque atende aí e você paga só quando receber." }
       ],
+      next: "whats"
+    },
+    whats: {
+      msgs: [
+        { t: "text", v: "Ah, {nome}, me passa seu *WhatsApp com DDD*? 📲" },
+        { t: "text", v: "É por ele que eu te aviso quando o pedido sair pra entrega, pra você não perder o entregador 😉" }
+      ],
+      input: { var: "whatsapp", placeholder: "(11) 91234-5678", tipo: "whatsapp" },
+      opcoes: [ { l: "Prefiro não passar", next: "valores", evento: "whats_recusou" } ],
+      next: "valores"
+    },
+    whats_erro: {
+      msgs: [ { t: "text", v: "Acho que faltou algum número 🤔 Me manda com o DDD, assim: (11) 91234-5678" } ],
+      input: { var: "whatsapp", placeholder: "(11) 91234-5678", tipo: "whatsapp" },
+      opcoes: [ { l: "Prefiro não passar", next: "valores", evento: "whats_recusou" } ],
       next: "valores"
     },
     valores: {
